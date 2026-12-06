@@ -1,7 +1,7 @@
 export interface SearchEnginePage {
   /** Path of the page, for example "/en". */
   path: string;
-  /** Expected `<html lang>`, for example "pt-PT". */
+  /** Expected `<html lang>`, for example "pt". */
   language: string;
   /** Text the page's `<h1>` contains. */
   heading: string;
