@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.10.0
+
+`describeMailPolicy` checks that every other path leads to the domain's site on the same branch (`mta-sts.<domain>` → `https://<domain>`, `development.mta-sts.<domain>` → `https://development.<domain>`, `<feature>.development.mta-sts.<domain>` → `https://<feature>.development.<domain>`), through vercel.json host conditions with a named capture, every redirect temporary. The license moves to the hub layout (`LICENSE.md`, texts in `source/license/`).
+
 ## 0.9.3
 
 `describeSearchEngine` takes `installable: false` for a site installed through another one: it then checks the site has no manifest.

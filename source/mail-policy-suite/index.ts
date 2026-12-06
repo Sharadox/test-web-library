@@ -4,8 +4,9 @@ import type { MailPolicySuiteOptions } from "@sharadox/test-web-library/mail-pol
 
 /**
  * Registers the unit tests of an MTA-STS application (mta-sts.<domain>): its policy enforces TLS for the domain's mail
- * servers and is cached for a day, and Vercel serves it as plain text while every other path leads to the domain's
- * site, temporarily.
+ * servers and is cached for a day, and Vercel serves it as plain text while every other path leads, temporarily, to the
+ * domain's site on the same branch: `mta-sts.<domain>` to `https://<domain>`, `development.mta-sts.<domain>` to
+ * `https://development.<domain>`, `<feature>.development.mta-sts.<domain>` to `https://<feature>.development.<domain>`.
  *
  * @example
  * describeMailPolicy({ root: new URL("../../", import.meta.url), domain: "sharadox.com", mx: ["mail.protonmail.ch"] });
@@ -28,11 +29,11 @@ export function describeMailPolicy({ root, domain, mx }: MailPolicySuiteOptions)
     expect(value("max_age")).toEqual(["86400"]);
   });
 
-  test(`Vercel serves the policy as plain text and sends every other path to ${domain}`, () => {
+  test(`Vercel serves the policy as plain text and sends every other path to ${domain}, branch by branch`, () => {
     const configuration = JSON.parse(read("vercel.json")) as {
       outputDirectory: string;
       headers: { source: string; headers: { key: string; value: string }[] }[];
-      redirects: { source: string; destination: string; permanent: boolean }[];
+      redirects: Redirect[];
     };
     expect(configuration.outputDirectory).toBe("public");
     expect(configuration.headers[0]!.source).toBe("/.well-known/mta-sts.txt");
@@ -40,12 +41,46 @@ export function describeMailPolicy({ root, domain, mx }: MailPolicySuiteOptions)
       key: "Content-Type",
       value: "text/plain; charset=utf-8",
     });
-    const redirect = configuration.redirects[0]!;
-    expect(redirect.destination).toBe(`https://${domain}`);
-    expect(redirect.permanent).toBe(false);
-    const pattern = new RegExp(`^${redirect.source.replace("/((?!", "/(?!(?:").replace(").*)", ")).*")}$`);
-    expect(pattern.test("/.well-known/mta-sts.txt")).toBe(false);
-    expect(pattern.test("/")).toBe(true);
-    expect(pattern.test("/anything")).toBe(true);
+    // Every redirect is temporary.
+    for (const redirect of configuration.redirects) expect(redirect.permanent).toBe(false);
+    const visit = (host: string, path: string) => redirectOf(configuration.redirects, host, path);
+    for (const [branch, site] of [
+      ["", domain],
+      ["development.", `development.${domain}`],
+      ["hero.development.", `hero.development.${domain}`],
+    ]) {
+      const host = `${branch}mta-sts.${domain}`;
+      expect(visit(host, "/.well-known/mta-sts.txt"), host).toBeUndefined();
+      expect(visit(host, "/"), host).toBe(`https://${site}`);
+      expect(visit(host, "/anything/else"), host).toBe(`https://${site}`);
+    }
   });
+}
+
+/** A vercel.json redirect: its path pattern, the hosts it applies to (a named capture can name a part) and where it leads. */
+interface Redirect {
+  source: string;
+  destination: string;
+  permanent: boolean;
+  has?: { type: string; value: string }[];
+}
+
+/**
+ * Where Vercel sends a request, as it reads vercel.json: the first redirect whose path pattern matches the path and
+ * whose host condition matches the whole host, with the host's named captures written into the destination
+ * (`:branch`). Undefined when no redirect applies.
+ */
+function redirectOf(redirects: readonly Redirect[], host: string, path: string): string | undefined {
+  for (const redirect of redirects) {
+    const pattern = new RegExp(`^${redirect.source.replace("/((?!", "/(?!(?:").replace(").*)", ")).*")}$`);
+    if (!pattern.test(path)) continue;
+    const condition = redirect.has?.find(({ type }) => type === "host");
+    const captures = condition ? new RegExp(`^(?:${condition.value})$`).exec(host) : { groups: undefined };
+    if (!captures) continue;
+    return Object.entries(captures.groups ?? {}).reduce<string>(
+      (destination, [name, value]) => destination.replaceAll(`:${name}`, value),
+      redirect.destination,
+    );
+  }
+  return undefined;
 }
