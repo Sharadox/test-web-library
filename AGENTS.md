@@ -32,7 +32,7 @@ Test helpers for websites: Playwright visual snapshots and shared end-to-end sui
 - **Documentation:** `pnpm documentation` (TypeDoc).
 - **Every quick check at once:** `pnpm verify` (Turborepo, cached). The tool's `ship` runs it before anything is pushed.
 
-The workspace's `sharadox` program (`node ../../tool/source/command/entry/index.ts <command>` from here) runs the branch flow: `fetch`, `ship`, `checks`, `merge`, `bump`, `chain`.
+The workspace's `sharadox` program (`node ../sharadox-tool/source/command/entry/index.ts <command>` from here) runs the branch flow: `fetch`, `ship`, `checks`, `merge`, `bump`, `chain`.
 
 ## Rules
 
