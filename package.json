@@ -1,9 +1,9 @@
 {
   "name": "@sharadox/test-web-library",
-  "version": "0.9.3",
+  "version": "0.10.0",
   "description": "Test helpers for websites: Playwright visual snapshots and shared end-to-end suites (search engines, installability, remembered language and style, cookie consent), and a browser environment for Vitest component tests.",
   "private": false,
-  "license": "SEE LICENSE IN LICENCA.md",
+  "license": "SEE LICENSE IN LICENSE.md",
   "author": "Sharadox <contact@sharadox.com>",
   "type": "module",
   "exports": {
@@ -22,9 +22,8 @@
   },
   "files": [
     "distribution",
-    "LICENCA.md",
     "LICENSE.md",
-    "NOTICE.md",
+    "source/license",
     "llms.txt",
     "CHANGELOG.md"
   ],
