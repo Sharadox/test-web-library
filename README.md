@@ -28,7 +28,7 @@ describeSearchEngine({
   structuredDataTypes: ["Organization", "WebSite"],
   pages: [
     { path: "/en", language: "en", heading: "Technologies" },
-    { path: "/pt", language: "pt-PT", heading: "Tecnologias" },
+    { path: "/pt", language: "pt", heading: "Tecnologias" },
   ],
   routes: ["/en/opengraph-image"],
 });

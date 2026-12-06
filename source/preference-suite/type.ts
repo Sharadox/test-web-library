@@ -1,5 +1,5 @@
 export interface LocaleMemoryOptions {
-  /** The browser's language, for example "pt-PT". */
+  /** The browser's language, for example "pt-PT" (a regional tag: the site falls back to its "pt"). */
   browserLocale: string;
   /** Where `/` must first go for that browser, for example "/pt". */
   automaticPath: string;

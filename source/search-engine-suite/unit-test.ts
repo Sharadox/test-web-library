@@ -14,7 +14,7 @@ describe("describeSearchEngine", () => {
     describeSearchEngine({
       origin: "https://sharadox.com",
       structuredDataTypes: ["Organization", "WebSite"],
-      pages: [{ path: "/pt", language: "pt-PT", heading: "Tecnologias" }],
+      pages: [{ path: "/pt", language: "pt", heading: "Tecnologias" }],
     });
     expect(registered.map((entry) => entry.name)).toEqual([
       "every page has complete search engine metadata",
@@ -53,7 +53,7 @@ describe("describeSearchEngine", () => {
       origin: "https://a.pt",
       structuredDataTypes: ["Restaurant"],
       indexable: false,
-      pages: [{ path: "/pt", language: "pt-PT", heading: "A" }],
+      pages: [{ path: "/pt", language: "pt", heading: "A" }],
     });
     const node = JSON.stringify({ "@type": "Restaurant" });
     const page = fake({ locator: () => fake({ first: () => fake({ textContent: async () => node }) }) });
