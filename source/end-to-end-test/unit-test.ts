@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { extensions } from "@sharadox/test-web-library/test-fixture/playwright";
-import { skipWebGlDrawing } from "@sharadox/test-web-library/web-gl-drawing";
+import { skipWebGlDraw } from "@sharadox/test-web-library/web-gl-draw";
 
 vi.mock("@playwright/test", () => import("@sharadox/test-web-library/test-fixture/playwright"));
 const module = await import("@sharadox/test-web-library/end-to-end-test");
@@ -16,7 +16,7 @@ test("gives every test a page whose WebGL scenes run without drawing, unless a t
   const page = { addInitScript: vi.fn(async () => {}) };
   const use = vi.fn(async () => {});
   await fixtures.page({ page, drawWebGl: false }, use);
-  expect(page.addInitScript).toHaveBeenCalledWith(skipWebGlDrawing);
+  expect(page.addInitScript).toHaveBeenCalledWith(skipWebGlDraw);
   expect(use).toHaveBeenCalledWith(page);
   page.addInitScript.mockClear();
   await fixtures.page({ page, drawWebGl: true }, use);
