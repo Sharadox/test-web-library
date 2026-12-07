@@ -53,6 +53,28 @@ Visual snapshots skip WebGL drawing by default (`drawWebGl` keeps it): the canva
 
 three-fiber: the @react-three/fiber stand-in globe-web-library and luis-pires-decor-web-library each kept as a test fixture; react is an optional peer
 
+## 0.3.3
+
+- Workflows from the shared source (#14)
+- Workflows from the shared source (#15)
+- Latest Sharadox libraries: web-library ^0.8.0 (#17)
+
 ## 0.3.2
 
 DescribeLocaleMemory waits for each page to load, with 15 seconds per step, so a busy machine (CI) no longer fails it now and then
+
+## 0.3.1
+
+- American English; engines follows the Node.js LTS (#5)
+
+## 0.3.0
+
+- Search engine suite: single JSON-LD nodes and demos (0.3.0) (#3)
+
+## 0.2.0
+
+- Browser environment for Vitest component tests (0.2.0) (#1)
+
+## 0.1.0
+
+- Start test-web-library (0.1.0)
