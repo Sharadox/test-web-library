@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { prepareVisualSnapshot } from "@sharadox/test-web-library/visual-snapshot";
-import { skipWebGlDrawing } from "@sharadox/test-web-library/web-gl-drawing";
+import { skipWebGlDraw } from "@sharadox/test-web-library/web-gl-draw";
 
 const fakePage = () => {
   const clock = { install: vi.fn(), pauseAt: vi.fn(), runFor: vi.fn() };
@@ -43,7 +43,7 @@ test("skips WebGL drawing, which the snapshot masks, from before the page loads;
   const page = fakePage();
   await prepareVisualSnapshot(page as never, "/en");
   expect(page.order).toEqual(["addInitScript", "goto"]);
-  expect(page.addInitScript).toHaveBeenCalledWith(skipWebGlDrawing);
+  expect(page.addInitScript).toHaveBeenCalledWith(skipWebGlDraw);
   const drawn = fakePage();
   await prepareVisualSnapshot(drawn as never, "/en", { drawWebGl: true });
   expect(drawn.addInitScript).not.toHaveBeenCalled();

@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.11.0
+
+Actions named by their verb: the export path `web-gl-drawing` is now `web-gl-draw`, and `skipWebGlDrawing` is `skipWebGlDraw`.
+
 ## 0.10.1
 
 Examples and tests use the bare `<html lang>` tags sites now have (`pt`, `en`).
