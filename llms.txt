@@ -14,7 +14,7 @@
 ## Changes
 - /three-fiber: a stand-in for @react-three/fiber in unit tests (vi.mock("@react-three/fiber", () => import("@sharadox/test-web-library/three-fiber"))): Canvas renders children in <div data-testid="canvas">, useFrame collects callbacks in `frames` to run by hand, useThree gives a renderer with pixel ratio 2 (or a selector's pick)
 - Changes by version: CHANGELOG.md (in the package)
-- `/share-card-suite` describeShareCards({ origin, locales }): registers the end-to-end tests that every sitemap page's og:image and twitter:image are its own card origin/source/share-card/<locale><path>/index.png, each a 1200×630 PNG, all different, /source/share-card/<first locale>/missing-page/index.png is 404, and /<locale>/opengraph-image and twitter-image 307 to /source/share-card/<locale>/index.png
+- `/share-card-suite` describeShareCards({ origin, alt?(path after the locale) → string }): registers the end-to-end test that every sitemap page's og:image is its own segment's Next.js file origin/<locale><path>/opengraph-image (the ?hash Next.js adds left aside) and its twitter:image that one or origin/<locale><path>/twitter-image, each loading at the named address as a 1200×630 PNG, all different, with an og:image:alt equal to twitter:image:alt, the same in every language of the page, and equal to alt(path) when given
 - `/social-image-suite` describeSocialImages({ locales, images: SOCIAL_IMAGES }): registers the end-to-end test that every /<locale>/social/<name> is a PNG of its size and other names are 404
 - `/logo-suite` describeLogoBackToTop({ path, prepare? }): the bar's first link on the home page glides to the top in the same document
 - `/consumer-notice-suite` describeConsumerNotices(path): the footer links the Livro de Reclamações and CIMAAL
