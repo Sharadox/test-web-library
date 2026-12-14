@@ -1,6 +1,9 @@
 export interface ShareCardSuiteOptions {
   /** The site's address as its pages name it, for example "https://sharadox.com" (the local run's production one). */
   origin: string;
-  /** The site's languages: each had one card at `/<locale>/opengraph-image` and `twitter-image` before. */
-  locales: readonly string[];
+  /**
+   * The alt text each page's card should have, by the page's address after its locale ("" for the home page, then
+   * "/privacy"…): the same in every language, as Next.js takes one per file. Without it, any alt text will do.
+   */
+  alt?(path: string): string;
 }

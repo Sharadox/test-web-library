@@ -4,7 +4,7 @@
 
 - **`prepareVisualSnapshot(page, url)`:** a frozen clock, fonts loaded, every reveal-on-scroll triggered and animations settled before a full-page screenshot. WebGL scenes run but don't draw, since snapshots mask their canvases (drawing them in software made a visual test take minutes); `drawWebGl: true` keeps them drawing.
 - **`describeSearchEngine`:** every page's language, heading, canonical address, hreflang default, share image, Twitter card, JSON-LD types (a graph or a single node) and whether search engines may index it (`indexable: false` for demos), plus the sitemap, robots and manifest routes (`installable: false` for a site installed through another one: it must have no manifest).
-- **`describeShareCards`:** every page in the sitemap names its own share card (`/source/share-card/<locale><path>/index.png`) as its Open Graph and Twitter image, each card is a 1200×630 PNG, no two pages share one, a missing page has none, and the old `/<locale>/opengraph-image` and `twitter-image` lead to the home page's card with a 307.
+- **`describeShareCards`:** every page in the sitemap has its own share card, the Next.js way: its `og:image` is its own segment's `opengraph-image` file (`<origin>/<locale><path>/opengraph-image`, Next.js's hash left aside), its `twitter:image` that one or the segment's `twitter-image`, each a 1200×630 PNG at the address the page names, no two pages share one, and each has an alt text, the same for Open Graph and Twitter and in every language (Next.js takes one per file), and the one `alt(path)` gives when given.
 - **`describeInstallability(path)`:** Chromium reports no installability errors.
 - **`describeLocaleMemory`:** `/` follows the browser's language until the visitor picks one, then remembers it.
 - **`describeStyleMemory`:** a style group starts on its default and remembers the visitor's choice.
@@ -43,7 +43,7 @@ describeSearchEngine({
 | `…/web-gl-draw`          | `skipWebGlDraw`, the page-side script (for `page.addInitScript`) that makes WebGL drawing calls do nothing                                              |
 | `…/visual-snapshot`      | `prepareVisualSnapshot(page, url, { time?, step?, drawWebGl? })`                                                                                        |
 | `…/search-engine-suite`  | `describeSearchEngine({ origin, pages, structuredDataTypes, routes? })`, `STANDARD_ROUTES`                                                              |
-| `…/share-card-suite`     | `describeShareCards({ origin, locales })`                                                                                                               |
+| `…/share-card-suite`     | `describeShareCards({ origin, alt? })`                                                                                                                  |
 | `…/installability-suite` | `describeInstallability(path)`                                                                                                                          |
 | `…/preference-suite`     | `describeLocaleMemory(options)`, `describeStyleMemory(options)`, `describeConsent(options)`; options in `…/preference-suite/type`                       |
 
