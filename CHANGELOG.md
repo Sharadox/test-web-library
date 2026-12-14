@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.12.0
+
+share-card-suite: describeShareCards checks every sitemap page names its own 1200×630 share card for Open Graph and Twitter, and the old per-language card addresses redirect (307) to the home page's.
+
 ## 0.11.0
 
 Actions named by their verb: the export path `web-gl-drawing` is now `web-gl-draw`, and `skipWebGlDrawing` is `skipWebGlDraw`.
