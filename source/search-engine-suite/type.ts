@@ -1,7 +1,7 @@
 export interface SearchEnginePage {
   /** Path of the page, for example "/en". */
   path: string;
-  /** Expected `<html lang>`, for example "pt-PT". */
+  /** Expected `<html lang>`, for example "pt". */
   language: string;
   /** Text the page's `<h1>` contains. */
   heading: string;
@@ -15,6 +15,11 @@ export interface SearchEngineSuiteOptions {
   structuredDataTypes: readonly string[];
   /** False checks that pages ask search engines not to index them (previews and demos); true by default. */
   indexable?: boolean;
+  /**
+   * False when the site is installed through another one (an account site, through its company's site): it then
+   * must have no manifest. True by default.
+   */
+  installable?: boolean;
   /** Routes that must answer 200 (share images, sitemap, robots, manifest…). */
   routes?: readonly string[];
 }

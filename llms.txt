@@ -3,18 +3,19 @@
 > Playwright helpers + shared e2e suites for Next.js sites.
 
 - /end-to-end-test test, expect: Playwright's, with a page fixture that skips WebGL drawing (drawWebGl option, false by default); every suite here uses it, sites import it in their end-to-end tests
-- /web-gl-drawing skipWebGlDrawing(): page-side script (addInitScript) making WebGL draw calls no-ops
+- /web-gl-draw skipWebGlDraw(): page-side script (addInitScript) making WebGL draw calls no-ops
 - /visual-snapshot prepareVisualSnapshot(page, url, { time, step=400, drawWebGl=false }) — WebGL draw calls are no-ops unless drawWebGl (canvases are masked in snapshots)
-- /search-engine-suite describeSearchEngine({ indexable?=true, origin, pages: [{ path, language, heading }], structuredDataTypes, routes? }); STANDARD_ROUTES = sitemap.xml, robots.txt, manifest.webmanifest
+- /search-engine-suite describeSearchEngine({ indexable?=true, installable?=true (false: /manifest.webmanifest must be 404), origin, pages: [{ path, language, heading }], structuredDataTypes, routes? }); STANDARD_ROUTES = sitemap.xml, robots.txt, manifest.webmanifest
 - /installability-suite describeInstallability(path) (Chromium CDP Page.getInstallabilityErrors)
 - /preference-suite describeLocaleMemory({ browserLocale, automaticPath, switchName, pick: { link, path } }), describeStyleMemory({ path, attribute, switchName, colorScheme, initial, pick: { radio, style } }), describeConsent({ path, dialogName, deny, customize, save, preferences, category, storageKey, expectedGranted })
-- Peer: @playwright/test. License: Sharadox Open Source License 0.1.0
+- Peer: @playwright/test. License: Sharadox Open Source License 0.3.0
 - /browser-environment installBrowserEnvironment({ reducedMotion=false, finePointer=true, dark=true }) (Vitest happy-dom: IntersectionObserver/ResizeObserver stubs, matchMedia, scrollTo, Motion skipAnimations); reportIntersection(isIntersecting=true, filter?); observers
 
 ## Changes
 - /three-fiber: a stand-in for @react-three/fiber in unit tests (vi.mock("@react-three/fiber", () => import("@sharadox/test-web-library/three-fiber"))): Canvas renders children in <div data-testid="canvas">, useFrame collects callbacks in `frames` to run by hand, useThree gives a renderer with pixel ratio 2 (or a selector's pick)
 - Changes by version: CHANGELOG.md (in the package)
+- `/share-card-suite` describeShareCards({ origin, alt?(path after the locale) → string }): registers the end-to-end test that every sitemap page's og:image is its own segment's Next.js file origin/<locale><path>/opengraph-image (the ?hash Next.js adds left aside) and its twitter:image that one or origin/<locale><path>/twitter-image, each loading at the named address as a 1200×630 PNG, all different, with an og:image:alt equal to twitter:image:alt, the same in every language of the page, and equal to alt(path) when given
 - `/social-image-suite` describeSocialImages({ locales, images: SOCIAL_IMAGES }): registers the end-to-end test that every /<locale>/social/<name> is a PNG of its size and other names are 404
 - `/logo-suite` describeLogoBackToTop({ path, prepare? }): the bar's first link on the home page glides to the top in the same document
 - `/consumer-notice-suite` describeConsumerNotices(path): the footer links the Livro de Reclamações and CIMAAL
-- `/mail-policy-suite` describeMailPolicy({ root, domain, mx }) (Vitest): an MTA-STS app's policy (STSv1, enforce, the mx list, max_age 86400) and vercel.json (plain text, every other path to https://<domain>, temporary)
+- `/mail-policy-suite` describeMailPolicy({ root, domain, mx }) (Vitest): an MTA-STS app's policy (STSv1, enforce, the mx list, max_age 86400) and vercel.json (plain text; every other path to the same branch of the domain, temporarily: mta-sts.<domain> → https://<domain>, development.mta-sts.<domain> → https://development.<domain>, <feature>.development.mta-sts.<domain> → https://<feature>.development.<domain>, through a host condition with a named capture `(?<branch>.+)\.mta-sts\.<domain>` → `https://:branch.<domain>`, then a fallback to https://<domain>)

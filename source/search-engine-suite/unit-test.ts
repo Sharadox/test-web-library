@@ -14,7 +14,7 @@ describe("describeSearchEngine", () => {
     describeSearchEngine({
       origin: "https://sharadox.com",
       structuredDataTypes: ["Organization", "WebSite"],
-      pages: [{ path: "/pt", language: "pt-PT", heading: "Tecnologias" }],
+      pages: [{ path: "/pt", language: "pt", heading: "Tecnologias" }],
     });
     expect(registered.map((entry) => entry.name)).toEqual([
       "every page has complete search engine metadata",
@@ -53,7 +53,7 @@ describe("describeSearchEngine", () => {
       origin: "https://a.pt",
       structuredDataTypes: ["Restaurant"],
       indexable: false,
-      pages: [{ path: "/pt", language: "pt-PT", heading: "A" }],
+      pages: [{ path: "/pt", language: "pt", heading: "A" }],
     });
     const node = JSON.stringify({ "@type": "Restaurant" });
     const page = fake({ locator: () => fake({ first: () => fake({ textContent: async () => node }) }) });
@@ -80,5 +80,17 @@ describe("describeSearchEngine", () => {
     const get = vi.fn(async () => ({ status: () => 200 }));
     await registered[1]!.body({ request: { get } });
     expect(get).toHaveBeenCalledTimes(STANDARD_ROUTES.length);
+  });
+});
+
+describe("describeSearchEngine without an install file", () => {
+  test("a site installed through another one checks that it has no manifest", async () => {
+    describeSearchEngine({ origin: "https://a.pt", structuredDataTypes: [], pages: [], installable: false });
+    const get = vi.fn<(path: string) => Promise<{ status: () => number }>>(async (path) => ({
+      status: () => (path === "/manifest.webmanifest" ? 404 : 200),
+    }));
+    await registered[1]!.body({ request: { get } });
+    expect(get.mock.calls.map(([path]) => path)).toEqual(["/sitemap.xml", "/robots.txt", "/manifest.webmanifest"]);
+    expect(assertions.map((entry) => entry.expected[0])).toEqual([200, 200, 404]);
   });
 });

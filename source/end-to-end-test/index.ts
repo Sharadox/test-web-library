@@ -1,9 +1,9 @@
 import { expect, test as base } from "@playwright/test";
-import { skipWebGlDrawing } from "@sharadox/test-web-library/web-gl-drawing";
+import { skipWebGlDraw } from "@sharadox/test-web-library/web-gl-draw";
 
 /**
  * Playwright's `test` for Sharadox sites: each test's page runs its WebGL scenes without drawing them
- * (`skipWebGlDrawing`), since no browser test compares a scene's pixels and drawing them in software on a runner without
+ * (`skipWebGlDraw`), since no browser test compares a scene's pixels and drawing them in software on a runner without
  * a GPU took most of the time. A test about a scene's pixels opts back in with `test.use({ drawWebGl: true })`.
  *
  * @example
@@ -12,7 +12,7 @@ import { skipWebGlDrawing } from "@sharadox/test-web-library/web-gl-drawing";
 export const test = base.extend<{ drawWebGl: boolean }>({
   drawWebGl: [false, { option: true }],
   page: async ({ page, drawWebGl }, use) => {
-    if (!drawWebGl) await page.addInitScript(skipWebGlDrawing);
+    if (!drawWebGl) await page.addInitScript(skipWebGlDraw);
     await use(page);
   },
 });

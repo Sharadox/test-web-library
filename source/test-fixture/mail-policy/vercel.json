@@ -14,6 +14,12 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/((?!\\.well-known/mta-sts\\.txt$).*)",
+      "has": [{ "type": "host", "value": "(?<branch>.+)\\.mta-sts\\.sharadox\\.com" }],
+      "destination": "https://:branch.sharadox.com",
+      "permanent": false
+    },
     { "source": "/((?!\\.well-known/mta-sts\\.txt$).*)", "destination": "https://sharadox.com", "permanent": false }
   ]
 }

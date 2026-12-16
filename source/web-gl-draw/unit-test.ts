@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { skipWebGlDrawing } from "@sharadox/test-web-library/web-gl-drawing";
+import { skipWebGlDraw } from "@sharadox/test-web-library/web-gl-draw";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -24,7 +24,7 @@ test("makes every WebGL drawing call do nothing, leaving the rest of WebGL alone
   const second = context();
   vi.stubGlobal("WebGLRenderingContext", first);
   vi.stubGlobal("WebGL2RenderingContext", second);
-  skipWebGlDrawing();
+  skipWebGlDraw();
   for (const Context of [first, second]) {
     const gl = new Context();
     gl.drawArrays();

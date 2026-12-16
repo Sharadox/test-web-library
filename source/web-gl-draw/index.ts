@@ -4,9 +4,9 @@
  * without drawing it, which in software on a runner without a GPU took most of a test's time.
  *
  * @example
- * await page.addInitScript(skipWebGlDrawing);
+ * await page.addInitScript(skipWebGlDraw);
  */
-export function skipWebGlDrawing(): void {
+export function skipWebGlDraw(): void {
   for (const context of [WebGLRenderingContext, WebGL2RenderingContext])
     for (const name of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced", "clear"])
       if (name in context.prototype) Object.defineProperty(context.prototype, name, { value: () => {} });

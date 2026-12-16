@@ -2,6 +2,26 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.12.0
+
+share-card-suite: describeShareCards checks every sitemap page has its own 1200×630 share card, the Next.js way: its og:image its own segment's opengraph-image file (Next.js's hash left aside), its twitter:image that one or the segment's twitter-image, each loading at the address the page names, with an alt text the same for Open Graph and Twitter and in every language, and the one `alt(path)` gives. Unreleased, this replaces the first draft of 0.12.0, which checked cards under /source/share-card/ and the old addresses' redirects: the `locales` option is gone.
+
+## 0.11.0
+
+Actions named by their verb: the export path `web-gl-drawing` is now `web-gl-draw`, and `skipWebGlDrawing` is `skipWebGlDraw`.
+
+## 0.10.1
+
+Examples and tests use the bare `<html lang>` tags sites now have (`pt`, `en`).
+
+## 0.10.0
+
+`describeMailPolicy` checks that every other path leads to the domain's site on the same branch (`mta-sts.<domain>` → `https://<domain>`, `development.mta-sts.<domain>` → `https://development.<domain>`, `<feature>.development.mta-sts.<domain>` → `https://<feature>.development.<domain>`), through vercel.json host conditions with a named capture, every redirect temporary. The license moves to the hub layout (`LICENSE.md`, texts in `source/license/`).
+
+## 0.9.3
+
+`describeSearchEngine` takes `installable: false` for a site installed through another one: it then checks the site has no manifest.
+
 ## 0.9.2
 
 Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
@@ -37,6 +57,28 @@ Visual snapshots skip WebGL drawing by default (`drawWebGl` keeps it): the canva
 
 three-fiber: the @react-three/fiber stand-in globe-web-library and luis-pires-decor-web-library each kept as a test fixture; react is an optional peer
 
+## 0.3.3
+
+- Workflows from the shared source (#14)
+- Workflows from the shared source (#15)
+- Latest Sharadox libraries: web-library ^0.8.0 (#17)
+
 ## 0.3.2
 
 DescribeLocaleMemory waits for each page to load, with 15 seconds per step, so a busy machine (CI) no longer fails it now and then
+
+## 0.3.1
+
+- American English; engines follows the Node.js LTS (#5)
+
+## 0.3.0
+
+- Search engine suite: single JSON-LD nodes and demos (0.3.0) (#3)
+
+## 0.2.0
+
+- Browser environment for Vitest component tests (0.2.0) (#1)
+
+## 0.1.0
+
+- Start test-web-library (0.1.0)
