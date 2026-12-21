@@ -11,6 +11,7 @@ export const test = Object.assign(
   (name: string, body: (fixtures: Record<string, unknown>) => Promise<void>) => registered.push({ name, body }),
   {
     skip: vi.fn(),
+    setTimeout: vi.fn(),
     extend: (fixtures: Record<string, unknown>) => {
       extensions.push(fixtures);
       return test;

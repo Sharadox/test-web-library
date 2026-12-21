@@ -60,11 +60,15 @@ export function findBarProblems(bar: Element): string[] {
 export function describeBarFit({ paths, states = [{ name: "" }], widths = BAR_FIT_WIDTHS }: BarFitSuiteOptions): void {
   const screen = (width: number) => ({ width, height: 900 });
   const reason = "the widths are set here, once is enough";
+  // Every width is a step (a page load, before the scripts run): a minute, and ten seconds a width, however busy the
+  // machine.
+  const time = 60_000 + widths.length * 10_000;
   for (const path of paths)
     for (const { name, prepare, shown, serverRendered = true } of states) {
       const title = name ? `${path}, ${name}` : path;
       test(`the bar fits at every width (${title})`, async ({ page, isMobile }) => {
         test.skip(isMobile, reason);
+        test.setTimeout(time);
         await prepare?.(page);
         await page.setViewportSize(screen(1920));
         await page.goto(path);
@@ -79,6 +83,7 @@ export function describeBarFit({ paths, states = [{ name: "" }], widths = BAR_FI
       if (!serverRendered) continue;
       test(`the bar fits at every width before the page's scripts run (${title})`, async ({ page, isMobile }) => {
         test.skip(isMobile, reason);
+        test.setTimeout(time);
         await prepare?.(page);
         await page.route(/\/_next\/static\/.*\.js(\?|$)/, (route) => route.abort());
         for (const width of widths) {
