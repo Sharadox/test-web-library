@@ -115,6 +115,8 @@ test("each page in each state, at every width: once alive (resizing it), and as 
   const alive = page();
   await registered[2]!.body({ page: alive.page, isMobile: false });
   expect(fakeTest.skip).toHaveBeenCalledWith(false, expect.any(String));
+  // Time for every width, however busy the machine: a minute, and ten seconds a width.
+  expect(fakeTest.setTimeout).toHaveBeenLastCalledWith(80_000);
   expect((prepare.mock.calls as unknown[][])[0]![0]).toBe(alive.page);
   expect((shown.mock.calls as unknown[][])[0]![0]).toBe(alive.page);
   expect(alive.goto).toHaveBeenCalledWith("/en/privacy");
@@ -141,6 +143,7 @@ test("each page in each state, at every width: once alive (resizing it), and as 
   await abort(route);
   expect(route.abort).toHaveBeenCalled();
   expect(server.goto.mock.calls).toEqual([["/en/privacy"], ["/en/privacy"]]);
+  expect(fakeTest.setTimeout).toHaveBeenLastCalledWith(80_000);
   expect(server.setViewportSize.mock.calls).toEqual([[{ width: 1280, height: 900 }], [{ width: 320, height: 900 }]]);
   expect(assertions.map(({ matcher }) => matcher)).toEqual(["poll.toEqual", "poll.toEqual"]);
 

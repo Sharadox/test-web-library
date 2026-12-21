@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.13.1
+
+bar-fit-suite gives each test a minute and ten seconds a width, so a busy runner loading the page at every width doesn't time out.
+
 ## 0.13.0
 
 bar-fit-suite: describeBarFit checks a site's bar at every width from 320 to 1920, per page and state, alive and as the server sends it (scripts blocked): nothing off the screen, no two controls overlapping (findBarProblems).
