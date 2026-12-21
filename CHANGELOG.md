@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.13.0
+
+bar-fit-suite: describeBarFit checks a site's bar at every width from 320 to 1920, per page and state, alive and as the server sends it (scripts blocked): nothing off the screen, no two controls overlapping (findBarProblems).
+
 ## 0.12.0
 
 share-card-suite: describeShareCards checks every sitemap page has its own 1200×630 share card, the Next.js way: its og:image its own segment's opengraph-image file (Next.js's hash left aside), its twitter:image that one or the segment's twitter-image, each loading at the address the page names, with an alt text the same for Open Graph and Twitter and in every language, and the one `alt(path)` gives. Unreleased, this replaces the first draft of 0.12.0, which checked cards under /source/share-card/ and the old addresses' redirects: the `locales` option is gone.
