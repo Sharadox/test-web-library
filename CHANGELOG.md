@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.13.2
+
+Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
+
 ## 0.13.1
 
 bar-fit-suite gives each test a minute and ten seconds a width, so a busy runner loading the page at every width doesn't time out.
