@@ -96,3 +96,21 @@ test("checks the root itself when it is a button", () => {
   lines = { "Save Changes": [0, 20] };
   expect(findButtonTextWraps(button)).toEqual(['"Save Changes" wraps onto 2 lines']);
 });
+
+test("a card drawn as a link (a home's tile, marked data-card) is no button: its running text may take lines", () => {
+  const main = page(`<a href="/en/job" data-card=""><span>Sent, waiting for the client's answer</span></a>`);
+  const tile = show(main.querySelector("a")!, true, { borderTopStyle: "solid", borderTopWidth: "1px" });
+  show(tile.querySelector("span")!);
+  lines = { "Sent, waiting for the client's answer": [0, 20] };
+  expect(findButtonTextWraps(main)).toEqual([]);
+});
+
+test("a link whose only drawing is a thin underline (a table row's name, a gradient 1 px high) is no button", () => {
+  const main = page(`<a href="/en/client/1">Maria Fernandes Albuquerque de Sousa Coutinho</a>`);
+  show(main.querySelector("a")!, true, {
+    backgroundImage: "linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))",
+    backgroundSize: "0% 1px",
+  });
+  lines = { "Maria Fernandes Albuquerque de Sousa Coutinho": [0, 20] };
+  expect(findButtonTextWraps(main)).toEqual([]);
+});

@@ -5,7 +5,8 @@
  * interface's `ButtonGroup`), its words staying its name and its tip. Each text node of a button is measured on its
  * own (its line boxes, `Range.getClientRects()`), so a button laid out on purpose in two lines of their own (a name
  * over an email) is fine while either one wrapping is not. Hidden buttons, words hidden to the eye (a visually
- * hidden name, 1 px) and a button's own nested controls are left out; each nested control is checked on its own.
+ * hidden name, 1 px) and a button's own nested controls are left out (each nested control is checked on its own), and
+ * so is a card drawn as a link (marked `data-card`: a home's tile, whose running text may take lines).
  * Self-contained, since Playwright sends its source.
  *
  * @example
@@ -13,17 +14,22 @@
  */
 export function findButtonTextWraps(root: Element): string[] {
   const CONTROL = "button, [role='button'], a[href]";
-  // A link counts when it is drawn as a button: a background or an edge.
+  // A link counts when it is drawn as a button: a background or an edge (a thin underline drawn as a gradient, 2 px
+  // or less, is no background).
   const drawnAsButton = (element: Element) => {
     if (element.tagName !== "A") return true;
     const style = getComputedStyle(element);
     const background = style.backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
     const filled = (background[3] ?? 1) > 0;
     const edged = style.borderTopStyle !== "none" && parseFloat(style.borderTopWidth) > 0;
-    return filled || edged || /gradient|url\(/.test(style.backgroundImage);
+    const thin = style.backgroundSize.split(" ").some((size) => /^[\d.]+px$/.test(size) && parseFloat(size) <= 2);
+    return filled || edged || (/gradient|url\(/.test(style.backgroundImage) && !thin);
   };
   const controls = [...(root.matches(CONTROL) ? [root] : []), ...root.querySelectorAll(CONTROL)].filter(
-    (control) => control.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && drawnAsButton(control),
+    (control) =>
+      !control.matches("[data-card]") &&
+      control.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+      drawnAsButton(control),
   );
   const problems: string[] = [];
   for (const control of controls) {
