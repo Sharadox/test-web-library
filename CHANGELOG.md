@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.14.1
+
+findButtonContrastProblems measures a linear gradient where the words lie on it (angle, background size and position), and words painted with a gradient (background-clip: text) by its colors.
+
 ## 0.14.0
 
 Two in-page checks: findButtonAlignmentProblems (a card's buttons side by side share one center line) and findButtonContrastProblems (every button's words pass WCAG AA against what is behind them).
