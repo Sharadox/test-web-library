@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.15.1
+
+findButtonTextWraps leaves out cards drawn as links (data-card: a home's tile, whose running text may take lines) and links whose only drawing is a thin underline gradient (a table row's name).
+
 ## 0.15.0
 
 Two new in-page browser checks: findCutProblems (cut-check), what is cut off sideways, leaving out boxes that scroll sideways on purpose and content no one sees yet (a closed disclosure, inert or hidden content); and findButtonTextWraps (button-text-wrap-check), every button whose words go onto more than one line.
