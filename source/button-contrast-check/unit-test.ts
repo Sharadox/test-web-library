@@ -87,3 +87,31 @@ test("a see-through gradient is blended over what is under it; the root may be t
   const button = body.querySelector("button")!;
   expect(findButtonContrastProblems(button)).toEqual(['"Shade" 3.98:1 (needs 4.5:1)']);
 });
+
+test("words painted with a gradient (background-clip: text) are measured by its colors, against what is behind the button", () => {
+  const body = page(
+    `<a href="/en" style="color: rgba(0, 0, 0, 0); background-image: linear-gradient(115deg, rgb(201, 162, 78) 0%, rgb(246, 227, 168) 100%); background-clip: text; border: 1px solid rgb(201, 162, 78)">EN</a>` +
+      `<a href="/pt" style="color: rgba(0, 0, 0, 0); background-image: linear-gradient(rgb(20, 20, 20), rgb(30, 30, 30)); background-clip: text; border: 1px solid rgb(20, 20, 20)">PT</a>`,
+  );
+  expect(findButtonContrastProblems(body)).toEqual(['"PT" 1.14:1 (needs 4.5:1)']);
+});
+
+test("only the part of a gradient behind the words counts: a wide gradient slid to show its light end passes, its dark end fails", () => {
+  const button = (position: string) =>
+    `<button style="background-image: linear-gradient(90deg, rgb(0, 0, 0) 0%, rgb(255, 255, 255) 50%, rgb(255, 255, 255) 100%); background-size: 220% 100%; background-position: ${position}; color: rgb(0, 0, 0)"><span>Book</span></button>`;
+  const body = page(button("100% 50%") + button("0% 50%"));
+  // The words sit from 20 to 80 of the button's 100 pixels.
+  for (const words of body.querySelectorAll("span"))
+    words.getBoundingClientRect = () =>
+      ({ left: 20, right: 80, top: 10, bottom: 30, width: 60, height: 20 }) as DOMRect;
+  expect(findButtonContrastProblems(body)).toEqual(['"Book" 1.55:1 (needs 4.5:1)']);
+});
+
+test("gradients by keyword and in pixels are placed too (the words on the 200 px image's light half pass); past the last stop it keeps its color; any other gradient counts whole", () => {
+  const body = page(
+    `<button style="background-image: radial-gradient(circle, rgb(0, 0, 0), rgb(255, 255, 255)); color: rgb(0, 0, 0)">Radial</button>` +
+      `<button style="background-image: linear-gradient(to right, rgb(255, 255, 255) 20%, rgb(0, 0, 0) 80%); background-size: 200px 40px; background-position: 0px 0px; color: rgb(0, 0, 0)">Pixels</button>` +
+      `<button style="background-image: linear-gradient(to left, rgb(0, 0, 0) 0%, rgb(0, 0, 0) 30%); color: rgb(255, 255, 255)">Past</button>`,
+  );
+  expect(findButtonContrastProblems(body)).toEqual(['"Radial" 1.00:1 (needs 4.5:1)']);
+});
