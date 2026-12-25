@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.15.0
+
+Two new in-page browser checks: findCutProblems (cut-check), what is cut off sideways, leaving out boxes that scroll sideways on purpose and content no one sees yet (a closed disclosure, inert or hidden content); and findButtonTextWraps (button-text-wrap-check), every button whose words go onto more than one line.
+
 ## 0.14.1
 
 findButtonContrastProblems measures a linear gradient where the words lie on it (angle, background size and position), and words painted with a gradient (background-clip: text) by its colors.
