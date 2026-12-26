@@ -2,6 +2,34 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.15.1
+
+findButtonTextWraps leaves out cards drawn as links (data-card: a home's tile, whose running text may take lines) and links whose only drawing is a thin underline gradient (a table row's name).
+
+## 0.15.0
+
+Two new in-page browser checks: findCutProblems (cut-check), what is cut off sideways, leaving out boxes that scroll sideways on purpose and content no one sees yet (a closed disclosure, inert or hidden content); and findButtonTextWraps (button-text-wrap-check), every button whose words go onto more than one line.
+
+## 0.14.1
+
+findButtonContrastProblems measures a linear gradient where the words lie on it (angle, background size and position), and words painted with a gradient (background-clip: text) by its colors.
+
+## 0.14.0
+
+Two in-page checks: findButtonAlignmentProblems (a card's buttons side by side share one center line) and findButtonContrastProblems (every button's words pass WCAG AA against what is behind them).
+
+## 0.13.2
+
+Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
+
+## 0.13.1
+
+bar-fit-suite gives each test a minute and ten seconds a width, so a busy runner loading the page at every width doesn't time out.
+
+## 0.13.0
+
+bar-fit-suite: describeBarFit checks a site's bar at every width from 320 to 1920, per page and state, alive and as the server sends it (scripts blocked): nothing off the screen, no two controls overlapping (findBarProblems).
+
 ## 0.12.0
 
 share-card-suite: describeShareCards checks every sitemap page has its own 1200×630 share card, the Next.js way: its og:image its own segment's opengraph-image file (Next.js's hash left aside), its twitter:image that one or the segment's twitter-image, each loading at the address the page names, with an alt text the same for Open Graph and Twitter and in every language, and the one `alt(path)` gives. Unreleased, this replaces the first draft of 0.12.0, which checked cards under /source/share-card/ and the old addresses' redirects: the `locales` option is gone.
