@@ -4,7 +4,7 @@ What changed in each version of `@sharadox/test-web-library`, newest first.
 
 ## 0.16.0
 
-describeLocaleMemory and describeStyleMemory take headers: the fresh context's request headers (a session, for a site closed to signed-out visitors).
+describeLocaleMemory and describeStyleMemory take signIn: signs the fresh browser context in before its first visit (for a site closed to signed-out visitors).
 
 ## 0.15.1
 

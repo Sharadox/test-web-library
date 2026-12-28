@@ -7,7 +7,7 @@
 - /visual-snapshot prepareVisualSnapshot(page, url, { time, step=400, drawWebGl=false }) — WebGL draw calls are no-ops unless drawWebGl (canvases are masked in snapshots)
 - /search-engine-suite describeSearchEngine({ indexable?=true, installable?=true (false: /manifest.webmanifest must be 404), origin, pages: [{ path, language, heading }], structuredDataTypes, routes? }); STANDARD_ROUTES = sitemap.xml, robots.txt, manifest.webmanifest
 - /installability-suite describeInstallability(path) (Chromium CDP Page.getInstallabilityErrors)
-- /preference-suite describeLocaleMemory({ browserLocale, automaticPath, switchName, pick: { link, path }, headers? }), describeStyleMemory({ path, attribute, switchName, colorScheme, initial, pick: { radio, style }, headers? }) (headers: () => request headers of the fresh context, a session for a closed site), describeConsent({ path, dialogName, deny, customize, save, preferences, category, storageKey, expectedGranted })
+- /preference-suite describeLocaleMemory({ browserLocale, automaticPath, switchName, pick: { link, path }, signIn? }), describeStyleMemory({ path, attribute, switchName, colorScheme, initial, pick: { radio, style }, signIn? }) (signIn: (context) => signs the fresh context in first, for a closed site), describeConsent({ path, dialogName, deny, customize, save, preferences, category, storageKey, expectedGranted })
 - Peer: @playwright/test. License: Sharadox Open Source License 0.3.0
 - /browser-environment installBrowserEnvironment({ reducedMotion=false, finePointer=true, dark=true }) (Vitest happy-dom: IntersectionObserver/ResizeObserver stubs, matchMedia, scrollTo, Motion skipAnimations); reportIntersection(isIntersecting=true, filter?); observers
 

@@ -1,3 +1,5 @@
+import type { BrowserContext } from "@playwright/test";
+
 export interface LocaleMemoryOptions {
   /** The browser's language, for example "pt-PT" (a regional tag: the site falls back to its "pt"). */
   browserLocale: string;
@@ -8,10 +10,10 @@ export interface LocaleMemoryOptions {
   /** The link to pick by hand, for example "EN", and where it leads, for example "/en". */
   pick: { link: string; path: string };
   /**
-   * Headers every request of the fresh context sends (a session cookie, for a site that opens only to signed-in
-   * accounts), asked for when the test starts. None by default.
+   * Signs the fresh context in before its first visit (its session cookie, for a site that opens only to signed-in
+   * accounts). Nobody signs in by default.
    */
-  headers?: () => Record<string, string> | Promise<Record<string, string>>;
+  signIn?: (context: BrowserContext) => Promise<void>;
 }
 
 export interface StyleMemoryOptions {
@@ -27,10 +29,10 @@ export interface StyleMemoryOptions {
   initial: string;
   pick: { radio: string; style: string };
   /**
-   * Headers every request of the fresh context sends (a session cookie, for a site that opens only to signed-in
-   * accounts), asked for when the test starts. None by default.
+   * Signs the fresh context in before its first visit (its session cookie, for a site that opens only to signed-in
+   * accounts). Nobody signs in by default.
    */
-  headers?: () => Record<string, string> | Promise<Record<string, string>>;
+  signIn?: (context: BrowserContext) => Promise<void>;
 }
 
 export interface ConsentSuiteOptions {

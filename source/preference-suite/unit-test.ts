@@ -32,14 +32,14 @@ test("describeLocaleMemory starts fresh in the browser's language and checks the
   expect(close).toHaveBeenCalled();
 });
 
-test("both memories may send headers from every request of their fresh context (a session, for a closed site)", async () => {
-  const headers = async () => ({ cookie: "session=1" });
+test("both memories may sign their fresh context in first (a session, for a closed site)", async () => {
+  const signIn = vi.fn(async () => undefined);
   describeLocaleMemory({
     browserLocale: "pt-PT",
     automaticPath: "/pt",
     switchName: "Idioma",
     pick: { link: "EN", path: "/en" },
-    headers,
+    signIn,
   });
   describeStyleMemory({
     path: "/en",
@@ -48,21 +48,15 @@ test("both memories may send headers from every request of their fresh context (
     colorScheme: "dark",
     initial: "black",
     pick: { radio: "White", style: "white" },
-    headers,
+    signIn,
   });
-  const { browser, newContext } = browserWith(fake());
+  const goto = vi.fn(async () => expect(signIn).toHaveBeenCalled());
+  const { browser, newContext } = browserWith(fake({ goto }));
   await registered[0]!.body({ browser });
   await registered[1]!.body({ browser });
-  expect(newContext).toHaveBeenNthCalledWith(1, {
-    storageState: { cookies: [], origins: [] },
-    locale: "pt-PT",
-    extraHTTPHeaders: { cookie: "session=1" },
-  });
-  expect(newContext).toHaveBeenNthCalledWith(2, {
-    storageState: { cookies: [], origins: [] },
-    colorScheme: "dark",
-    extraHTTPHeaders: { cookie: "session=1" },
-  });
+  const contexts = await Promise.all(newContext.mock.results.map((result) => result.value));
+  expect(signIn.mock.calls).toEqual([[contexts[0]], [contexts[1]]]);
+  expect(goto).toHaveBeenCalled();
 });
 
 test("describeStyleMemory checks the default, the pick and the pick after a reload", async () => {
