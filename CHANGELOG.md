@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.16.0
+
+describeLocaleMemory and describeStyleMemory take headers: the fresh context's request headers (a session, for a site closed to signed-out visitors).
+
 ## 0.15.1
 
 findButtonTextWraps leaves out cards drawn as links (data-card: a home's tile, whose running text may take lines) and links whose only drawing is a thin underline gradient (a table row's name).

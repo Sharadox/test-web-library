@@ -8,15 +8,25 @@ import type {
 /** A browser context with no stored cookies or storage, whatever the project's starting state. */
 const FRESH = { storageState: { cookies: [], origins: [] } };
 
+/** The fresh context's own headers, when the options ask for some. */
+const sent = async (headers: (() => Record<string, string> | Promise<Record<string, string>>) | undefined) =>
+  headers ? { extraHTTPHeaders: await headers() } : {};
+
 /**
  * Registers a test that `/` follows the browser's language until the visitor picks one, and then remembers it.
  *
  * @example
  * describeLocaleMemory({ browserLocale: "pt-PT", automaticPath: "/pt", switchName: "Idioma", pick: { link: "EN", path: "/en" } });
  */
-export function describeLocaleMemory({ browserLocale, automaticPath, switchName, pick }: LocaleMemoryOptions): void {
+export function describeLocaleMemory({
+  browserLocale,
+  automaticPath,
+  switchName,
+  pick,
+  headers,
+}: LocaleMemoryOptions): void {
   test("the language follows the browser until the visitor picks one, then is remembered", async ({ browser }) => {
-    const context = await browser.newContext({ ...FRESH, locale: browserLocale });
+    const context = await browser.newContext({ ...FRESH, locale: browserLocale, ...(await sent(headers)) });
     const page = await context.newPage();
     // Pages arrive through the router, and a busy machine (CI) takes a while: each step waits for the page to settle.
     const settled = { timeout: 15_000 };
@@ -46,9 +56,10 @@ export function describeStyleMemory({
   colorScheme,
   initial,
   pick,
+  headers,
 }: StyleMemoryOptions): void {
   test("the style starts on its default and remembers the visitor's choice", async ({ browser }) => {
-    const context = await browser.newContext({ ...FRESH, colorScheme });
+    const context = await browser.newContext({ ...FRESH, colorScheme, ...(await sent(headers)) });
     const page = await context.newPage();
     const html = page.locator("html");
     await page.goto(path);

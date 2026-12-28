@@ -7,6 +7,11 @@ export interface LocaleMemoryOptions {
   switchName: string;
   /** The link to pick by hand, for example "EN", and where it leads, for example "/en". */
   pick: { link: string; path: string };
+  /**
+   * Headers every request of the fresh context sends (a session cookie, for a site that opens only to signed-in
+   * accounts), asked for when the test starts. None by default.
+   */
+  headers?: () => Record<string, string> | Promise<Record<string, string>>;
 }
 
 export interface StyleMemoryOptions {
@@ -21,6 +26,11 @@ export interface StyleMemoryOptions {
   /** The style before any choice (the default), and a style to pick by hand. */
   initial: string;
   pick: { radio: string; style: string };
+  /**
+   * Headers every request of the fresh context sends (a session cookie, for a site that opens only to signed-in
+   * accounts), asked for when the test starts. None by default.
+   */
+  headers?: () => Record<string, string> | Promise<Record<string, string>>;
 }
 
 export interface ConsentSuiteOptions {
