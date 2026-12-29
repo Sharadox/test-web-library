@@ -14,9 +14,16 @@ const FRESH = { storageState: { cookies: [], origins: [] } };
  * @example
  * describeLocaleMemory({ browserLocale: "pt-PT", automaticPath: "/pt", switchName: "Idioma", pick: { link: "EN", path: "/en" } });
  */
-export function describeLocaleMemory({ browserLocale, automaticPath, switchName, pick }: LocaleMemoryOptions): void {
+export function describeLocaleMemory({
+  browserLocale,
+  automaticPath,
+  switchName,
+  pick,
+  signIn,
+}: LocaleMemoryOptions): void {
   test("the language follows the browser until the visitor picks one, then is remembered", async ({ browser }) => {
     const context = await browser.newContext({ ...FRESH, locale: browserLocale });
+    await signIn?.(context);
     const page = await context.newPage();
     // Pages arrive through the router, and a busy machine (CI) takes a while: each step waits for the page to settle.
     const settled = { timeout: 15_000 };
@@ -46,9 +53,11 @@ export function describeStyleMemory({
   colorScheme,
   initial,
   pick,
+  signIn,
 }: StyleMemoryOptions): void {
   test("the style starts on its default and remembers the visitor's choice", async ({ browser }) => {
     const context = await browser.newContext({ ...FRESH, colorScheme });
+    await signIn?.(context);
     const page = await context.newPage();
     const html = page.locator("html");
     await page.goto(path);

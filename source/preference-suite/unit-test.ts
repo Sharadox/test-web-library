@@ -32,6 +32,33 @@ test("describeLocaleMemory starts fresh in the browser's language and checks the
   expect(close).toHaveBeenCalled();
 });
 
+test("both memories may sign their fresh context in first (a session, for a closed site)", async () => {
+  const signIn = vi.fn(async () => undefined);
+  describeLocaleMemory({
+    browserLocale: "pt-PT",
+    automaticPath: "/pt",
+    switchName: "Idioma",
+    pick: { link: "EN", path: "/en" },
+    signIn,
+  });
+  describeStyleMemory({
+    path: "/en",
+    attribute: "data-style-color",
+    switchName: "Style",
+    colorScheme: "dark",
+    initial: "black",
+    pick: { radio: "White", style: "white" },
+    signIn,
+  });
+  const goto = vi.fn(async () => expect(signIn).toHaveBeenCalled());
+  const { browser, newContext } = browserWith(fake({ goto }));
+  await registered[0]!.body({ browser });
+  await registered[1]!.body({ browser });
+  const contexts = await Promise.all(newContext.mock.results.map((result) => result.value));
+  expect(signIn.mock.calls).toEqual([[contexts[0]], [contexts[1]]]);
+  expect(goto).toHaveBeenCalled();
+});
+
 test("describeStyleMemory checks the default, the pick and the pick after a reload", async () => {
   describeStyleMemory({
     path: "/en",

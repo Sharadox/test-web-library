@@ -1,3 +1,5 @@
+import type { BrowserContext } from "@playwright/test";
+
 export interface LocaleMemoryOptions {
   /** The browser's language, for example "pt-PT" (a regional tag: the site falls back to its "pt"). */
   browserLocale: string;
@@ -7,6 +9,11 @@ export interface LocaleMemoryOptions {
   switchName: string;
   /** The link to pick by hand, for example "EN", and where it leads, for example "/en". */
   pick: { link: string; path: string };
+  /**
+   * Signs the fresh context in before its first visit (its session cookie, for a site that opens only to signed-in
+   * accounts). Nobody signs in by default.
+   */
+  signIn?: (context: BrowserContext) => Promise<void>;
 }
 
 export interface StyleMemoryOptions {
@@ -21,6 +28,11 @@ export interface StyleMemoryOptions {
   /** The style before any choice (the default), and a style to pick by hand. */
   initial: string;
   pick: { radio: string; style: string };
+  /**
+   * Signs the fresh context in before its first visit (its session cookie, for a site that opens only to signed-in
+   * accounts). Nobody signs in by default.
+   */
+  signIn?: (context: BrowserContext) => Promise<void>;
 }
 
 export interface ConsentSuiteOptions {
