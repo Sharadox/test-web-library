@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.18.0
+
+page-settle: settlePage and settledNavigation wait for the fonts, React's hydration of the chosen elements (header and main by default) and, when named, the announcement bar's entrance, after every goto and reload; the end-to-end test's pageSettle option (off by default) gives every test's page that settling.
+
 ## 0.17.0
 
 describeShareCards takes pages(paths): the sitemap's pages to check, every one by default (a site drawing many cards on request checks a sample).
