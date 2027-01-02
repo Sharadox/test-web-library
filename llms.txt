@@ -60,6 +60,10 @@ Each export in a line: its signature and the first sentence of its JSDoc. Its pr
 - `interface BrowserEnvironmentOptions`
 - `interface ObserverRecord`: An IntersectionObserver created during a test, with the elements it watches.
 
+### `@sharadox/test-web-library/build-environment`
+
+- `buildEnvironment(root?: string): Record<string, string>`: The variables the build under test was made with: continuous integration builds a site once for its tests and its deploy (git-hub-action-library's build action), keeping them in `.vercel/build.json` beside the build.
+
 ### `@sharadox/test-web-library/button-alignment-check`
 
 - `findButtonAlignmentProblems(root: Element): string[]`: Runs in the page, on a part of it (`main`, or a card): every two controls of a card (an element marked `data-card`, as the interface's `Card` is) that sit side by side, their heights overlapping, without sharing one center line (within a pixel), in words.
