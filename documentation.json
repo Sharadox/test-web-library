@@ -1,0 +1,1042 @@
+{
+  "name": "@sharadox/test-web-library",
+  "description": "Test helpers for websites: Playwright visual snapshots and shared end-to-end suites (search engines, installability, remembered language and style, cookie consent), and a browser environment for Vitest component tests.",
+  "homepage": "https://sharadox.com/en/documentation/test-web-library",
+  "install": "pnpm add @sharadox/test-web-library",
+  "guide": "[Playwright](https://playwright.dev) helpers and shared end-to-end suites, so every site runs the same checks with one call each:\n\n- **`prepareVisualSnapshot(page, url)`:** a frozen clock, fonts loaded, every reveal-on-scroll triggered and animations settled before a full-page screenshot. WebGL scenes run but don't draw, since snapshots mask their canvases (drawing them in software made a visual test take minutes); `drawWebGl: true` keeps them drawing.\n- **`describeSearchEngine`:** every page's language, heading, canonical address, hreflang default, share image, Twitter card, JSON-LD types (a graph or a single node) and whether search engines may index it (`indexable: false` for demos), plus the sitemap, robots and manifest routes (`installable: false` for a site installed through another one: it must have no manifest).\n- **`describeShareCards`:** every page in the sitemap has its own share card, the Next.js way: its `og:image` is its own segment's `opengraph-image` file (`<origin>/<locale><path>/opengraph-image`, Next.js's hash left aside), its `twitter:image` that one or the segment's `twitter-image`, each a 1200×630 PNG at the address the page names, no two pages share one, and each has an alt text, the same for Open Graph and Twitter and in every language (Next.js takes one per file), and the one `alt(path)` gives when given; `pages(paths)` keeps the pages to check (every one by default; a sample where many cards are drawn on request).\n- **`describeInstallability(path)`:** Chromium reports no installability errors.\n- **`describeLocaleMemory`:** `/` follows the browser's language until the visitor picks one, then remembers it.\n- **`describeStyleMemory`:** a style group starts on its default and remembers the visitor's choice.\n- Both memories take `signIn` (an optional function that signs the fresh browser context in before its first visit, for a site that opens only to signed-in accounts).\n- **`describeConsent`:** Deny lasts for the visit, manual choices are kept, and the preferences link reopens the panel.\n\nFor Vitest component tests, `installBrowserEnvironment()` adds what happy-dom lacks: intersection and resize observers, media queries, `scrollTo`, and Motion animations that finish at once. `reportIntersection()` marks watched elements as visible.\n\n## Use\n\n```ts\n// src/app/[locale]/search-engine-end-to-end-test.ts\nimport { describeSearchEngine } from \"@sharadox/test-web-library/search-engine-suite\";\n\ndescribeSearchEngine({\n  origin: \"https://sharadox.com\",\n  structuredDataTypes: [\"Organization\", \"WebSite\"],\n  pages: [\n    { path: \"/en\", language: \"en\", heading: \"Technologies\" },\n    { path: \"/pt\", language: \"pt\", heading: \"Tecnologias\" },\n  ],\n  routes: [\"/en/opengraph-image\"],\n});\n```",
+  "modules": [
+    {
+      "name": "bar-fit-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "BAR_FIT_WIDTHS",
+          "kind": "constant",
+          "import": "@sharadox/test-web-library/bar-fit-suite",
+          "signatures": ["BAR_FIT_WIDTHS: readonly number[]"],
+          "summary": "Every 40 pixels from a small phone's 320 to a large screen's 1920.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "findBarProblems",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/bar-fit-suite",
+          "signatures": ["findBarProblems(bar: Element): string[]"],
+          "summary": "Runs in the page, on the bar (`header`): what is wrong with how it lies on the screen, in words, or nothing. A part\nthat shows (with a size, not hidden, not transparent) and leaves the screen's width, and every two controls (links,\nbuttons, fields, anything focusable; a control's own parts aside) that overlap by more than half a pixel. Parts that\nonly touch, like a lockup drawn in two links, are fine. Self-contained, since Playwright sends its source.",
+          "examples": ["expect(await page.getByRole(\"banner\").evaluate(findBarProblems)).toEqual([]);"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "describeBarFit",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/bar-fit-suite",
+          "signatures": ["describeBarFit(properties: BarFitSuiteOptions): void"],
+          "summary": "Registers the tests that a site's bar (the `banner` landmark) fits the screen at every width (`BAR_FIT_WIDTHS` by\ndefault), for each page and each of the bar's states: nothing off the screen, no two controls on top of each other\n(`findBarProblems`). Once alive, the page is resized through every width (the bar follows on its own); and as the\nserver sends it, before its scripts run, the page is loaded at each width with its scripts blocked (its styles\nload), so the first picture of the bar fits too, not only the one after the page comes alive. Desktop project only:\nthe widths are set here.",
+          "examples": [
+            "describeBarFit({ paths: [\"/en/privacy\", \"/pt/privacy\"], states: [{ name: \"signed out\" }] });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "BarFitState",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/bar-fit-suite/type",
+          "signatures": ["interface BarFitState"],
+          "summary": "One way the bar can look (signed out, signed in…), each tested at every width.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "In the tests' titles: \"signed out\", \"signed in\".",
+              "default": ""
+            },
+            {
+              "name": "prepare",
+              "type": "(page: Page) => Promise<unknown>",
+              "optional": true,
+              "summary": "Runs before the page opens: signing in, or answering a request the bar sends (`page.route`).",
+              "default": ""
+            },
+            {
+              "name": "shown",
+              "type": "(page: Page) => Promise<unknown>",
+              "optional": true,
+              "summary": "Waits until the bar shows this state once the page is open (the Avatar visible, for example).",
+              "default": ""
+            },
+            {
+              "name": "serverRendered",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Whether the server's HTML already shows this state, so it is also checked before the page's scripts run (true by\ndefault). False for a state the browser fetches itself (the main site's Avatar, read from the account site).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "BarFitSuiteOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/bar-fit-suite/type",
+          "signatures": ["interface BarFitSuiteOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "paths",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "The pages to open, one per language at least: \"/en/privacy\", \"/pt/privacy\".",
+              "default": ""
+            },
+            {
+              "name": "states",
+              "type": "readonly BarFitState[]",
+              "optional": true,
+              "summary": "The bar's states; one, as the page comes, by default.",
+              "default": ""
+            },
+            {
+              "name": "widths",
+              "type": "readonly number[]",
+              "optional": true,
+              "summary": "The screen widths, in pixels; every 40 from 320 to 1920 by default.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "browser-environment",
+      "summary": "",
+      "exports": [
+        {
+          "name": "observers",
+          "kind": "constant",
+          "import": "@sharadox/test-web-library/browser-environment",
+          "signatures": ["observers: ObserverRecord[]"],
+          "summary": "Every IntersectionObserver created since `installBrowserEnvironment`, so tests can report elements as visible.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "installBrowserEnvironment",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/browser-environment",
+          "signatures": ["installBrowserEnvironment(properties?: BrowserEnvironmentOptions): void"],
+          "summary": "Gives a Vitest happy-dom environment the browser features components use and the DOM lacks: intersection and\nresize observers, media queries (reduced motion, fine pointer, color scheme), `scrollTo`, and Motion animations\nthat finish at once (so unmounting never cancels one mid-way). Call it in `beforeEach`, and restore with\n`vi.restoreAllMocks()` and `vi.unstubAllGlobals()`.",
+          "examples": ["beforeEach(() => installBrowserEnvironment({ reducedMotion: true }));"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "reportIntersection",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/browser-environment",
+          "signatures": ["reportIntersection(isIntersecting?: boolean, filter?: (element: Element) => boolean): void"],
+          "summary": "Reports elements as visible (or not) to every observer created so far: all watched elements by default, or only\nthose matching `filter`.",
+          "examples": ["act(() => reportIntersection());"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "BrowserEnvironmentOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/browser-environment/type",
+          "signatures": ["interface BrowserEnvironmentOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "reducedMotion",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Whether `prefers-reduced-motion: reduce` matches; false by default.",
+              "default": ""
+            },
+            {
+              "name": "finePointer",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Whether `pointer: fine` matches (mouse or trackpad); true by default.",
+              "default": ""
+            },
+            {
+              "name": "dark",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Whether `prefers-color-scheme: dark` matches; true by default (light matches otherwise).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "ObserverRecord",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/browser-environment/type",
+          "signatures": ["interface ObserverRecord"],
+          "summary": "An IntersectionObserver created during a test, with the elements it watches.",
+          "examples": [],
+          "members": [
+            {
+              "name": "callback",
+              "type": "IntersectionObserverCallback",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "options",
+              "type": "IntersectionObserverInit",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "elements",
+              "type": "Element[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "button-alignment-check",
+      "summary": "",
+      "exports": [
+        {
+          "name": "findButtonAlignmentProblems",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/button-alignment-check",
+          "signatures": ["findButtonAlignmentProblems(root: Element): string[]"],
+          "summary": "Runs in the page, on a part of it (`main`, or a card): every two controls of a card (an element marked\n`data-card`, as the interface's `Card` is) that sit side by side, their heights overlapping, without sharing one\ncenter line (within a pixel), in words. Controls are buttons, switches and links drawn as buttons (with a background\nor an edge); a control's own parts aside, only those that show, and each nested card is checked on its own. Rows\napart are fine. Self-contained, since Playwright sends its source.",
+          "examples": ["expect(await page.locator(\"main\").evaluate(findButtonAlignmentProblems)).toEqual([]);"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "button-contrast-check",
+      "summary": "",
+      "exports": [
+        {
+          "name": "findButtonContrastProblems",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/button-contrast-check",
+          "signatures": ["findButtonContrastProblems(root: Element): string[]"],
+          "summary": "Runs in the page, on a part of it (`document.body` for the whole page): every button (buttons, `role=\"button\"`, and\nlinks drawn as buttons, with a background or an edge) whose words don't stand out from what is behind them by WCAG\nAA's ratio (4.5:1, 3:1 for large words: 24px, or 18.66px bold), in words with the ratio. What is behind is every\nbackground under the words, blended down to the first opaque one (of a linear gradient, the colors where the words\nlie on it; of any other, every color; a thin underline drawn as a gradient is no background; words painted with a\ngradient, `background-clip: text`, take its colors; a picture can't be measured, so its words are left out), or the canvas, white\nunless the page asks for a dark color scheme. Disabled and hidden buttons are left out (WCAG exempts them).\nSelf-contained, since Playwright sends its source.",
+          "examples": ["expect(await page.locator(\"body\").evaluate(findButtonContrastProblems)).toEqual([]);"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "button-text-wrap-check",
+      "summary": "",
+      "exports": [
+        {
+          "name": "findButtonTextWraps",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/button-text-wrap-check",
+          "signatures": ["findButtonTextWraps(root: Element): string[]"],
+          "summary": "Runs in the page, on a part of it (`document.body` for the whole page): every button (buttons, `role=\"button\"`,\nand links drawn as buttons, with a background or an edge) whose words go onto more than one line, in words with the\nnumber of lines. A button's words always keep one line: when they don't fit, the button shows only its icon (the\ninterface's `ButtonGroup`), its words staying its name and its tip. Each text node of a button is measured on its\nown (its line boxes, `Range.getClientRects()`), so a button laid out on purpose in two lines of their own (a name\nover an email) is fine while either one wrapping is not. Hidden buttons, words hidden to the eye (a visually\nhidden name, 1 px) and a button's own nested controls are left out (each nested control is checked on its own), and\nso is a card drawn as a link (marked `data-card`: a home's tile, whose running text may take lines).\nSelf-contained, since Playwright sends its source.",
+          "examples": ["expect(await page.locator(\"body\").evaluate(findButtonTextWraps)).toEqual([]);"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "consumer-notice-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "describeConsumerNotices",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/consumer-notice-suite",
+          "signatures": ["describeConsumerNotices(path: string): void"],
+          "summary": "Registers a test that the footer carries what Portuguese consumer law asks of every site: the link to the\ncomplaints book and the alternative dispute resolution center (CIMAAL, for the Algarve).",
+          "examples": ["describeConsumerNotices(\"/pt\");"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "cut-check",
+      "summary": "",
+      "exports": [
+        {
+          "name": "findCutProblems",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/cut-check",
+          "signatures": ["findCutProblems(container: Element): string[]"],
+          "summary": "Runs in the page, on a part of it (`main`, a dialog, or `document.body`): what is cut off sideways, in words. Each\nbox (a card, a field, a button) holding more than its own width, whether it clips it or lets it spill, and each\nelement drawn past the container's sides, by its tag, class and widths. Left out, as nothing in them is cut:\n- what doesn't show (`display: none`, `visibility: hidden`, `hidden`, under 2 px: a visually hidden label);\n- inline text (it measures no width of its own), and words ended with an ellipsis on purpose (a select's value);\n- everything inside a box that scrolls sideways on purpose (`overflow-x: auto` or `scroll`: a phone's section menu,\n  a row of tabs): all of it is a swipe away; the scrolling box itself is checked against its container;\n- content no one sees yet: a closed disclosure's body (`<details>` without `open`; its summary is checked), inert\n  content (`inert`), and whatever the browser doesn't render (`checkVisibility()` false: `content-visibility`).\nSelf-contained, since Playwright sends its source.",
+          "examples": ["expect(await page.locator(\"main\").evaluate(findCutProblems)).toEqual([]);"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "end-to-end-test",
+      "summary": "",
+      "exports": [
+        {
+          "name": "test",
+          "kind": "constant",
+          "import": "@sharadox/test-web-library/end-to-end-test",
+          "signatures": [
+            "test: TestType<PlaywrightTestArgs & PlaywrightTestOptions & { drawWebGl: boolean; pageSettle: false | PageSettleOptions }, PlaywrightWorkerArgs & PlaywrightWorkerOpti…"
+          ],
+          "summary": "Playwright's `test` for Sharadox sites: each test's page runs its WebGL scenes without drawing them\n(`skipWebGlDraw`), since no browser test compares a scene's pixels and drawing them in software on a runner without\na GPU took most of the time. A test about a scene's pixels opts back in with `test.use({ drawWebGl: true })`.\n\nA site that sets `pageSettle` (in its Playwright configuration's `use`, or `test.use`) gets a page that settles after\nevery `goto` and `reload` (`settledNavigation`): fonts loaded, the chosen elements hydrated by React (the header and\nmain content by default) and, when named, the announcement bar's entrance finished. Off (`false`) by default.",
+          "examples": [
+            "import { expect, test } from \"@sharadox/test-web-library/end-to-end-test\";\n// playwright.config.ts: use: { ...configuration.use, pageSettle: { announcement: \"[data-announcement-bar]\" } }"
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "installability-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "describeInstallability",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/installability-suite",
+          "signatures": ["describeInstallability(path: string): void"],
+          "summary": "Registers a test that Chromium considers the page installable (a valid manifest, icons and HTTPS-equivalent\nlocalhost), using the DevTools protocol. Chromium projects only.",
+          "examples": ["describeInstallability(\"/en\");"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "logo-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "describeLogoBackToTop",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/logo-suite",
+          "signatures": ["describeLogoBackToTop(properties: LogoSuiteOptions): void"],
+          "summary": "Registers a test that, on the home page, the logo (the bar's first link) glides back to the top instead of loading\nthe page again.",
+          "examples": ["describeLogoBackToTop({ path: \"/en\" });"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LogoSuiteOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/logo-suite/type",
+          "signatures": ["interface LogoSuiteOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false,
+              "summary": "The home page, for example \"/en\".",
+              "default": ""
+            },
+            {
+              "name": "prepare",
+              "type": "(page: Page) => Promise<void>",
+              "optional": true,
+              "summary": "Runs once the page is open, before scrolling (answering a cookie panel that covers the page, for example).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "mail-policy-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "describeMailPolicy",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/mail-policy-suite",
+          "signatures": ["describeMailPolicy(properties: MailPolicySuiteOptions): void"],
+          "summary": "Registers the unit tests of an MTA-STS application (mta-sts.<domain>): its policy enforces TLS for the domain's mail\nservers and is cached for a day, and Vercel serves it as plain text while every other path leads, temporarily, to the\ndomain's site on the same branch: `mta-sts.<domain>` to `https://<domain>`, `development.mta-sts.<domain>` to\n`https://development.<domain>`, `<feature>.development.mta-sts.<domain>` to `https://<feature>.development.<domain>`.",
+          "examples": [
+            "describeMailPolicy({ root: new URL(\"../../\", import.meta.url), domain: \"sharadox.com\", mx: [\"mail.protonmail.ch\"] });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "MailPolicySuiteOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/mail-policy-suite/type",
+          "signatures": ["interface MailPolicySuiteOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "root",
+              "type": "URL",
+              "optional": false,
+              "summary": "The application's folder (`new URL(\"../../\", import.meta.url)` from a test in source/<folder>/).",
+              "default": ""
+            },
+            {
+              "name": "domain",
+              "type": "string",
+              "optional": false,
+              "summary": "The mail domain the policy is for, where every other address leads, for example \"sharadox.com\".",
+              "default": ""
+            },
+            {
+              "name": "mx",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "The mail servers the policy names, in order.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "page-settle",
+      "summary": "",
+      "exports": [
+        {
+          "name": "pageHydrated",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/page-settle",
+          "signatures": ["pageHydrated(selectors: readonly string[]): boolean"],
+          "summary": "Runs in the page: whether its fonts are loaded (they change every size) and every element the selectors find is\nhydrated by React (it carries React's `__reactProps$…` key). Self-contained, since Playwright sends its source.",
+          "examples": ["await page.waitForFunction(pageHydrated, [\"header\", \"main\"]);"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "announcementEnter",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/page-settle",
+          "signatures": ["announcementEnter(selector: string | null): Promise<void>"],
+          "summary": "Runs in the page: waits two frames (a bar drawn once the page runs comes in the render right after hydration), then\nuntil every animation in the bar the selector finds has finished (`null`, or no bar: only the frames).\nSelf-contained, since Playwright sends its source.",
+          "examples": ["await page.evaluate(announcementEnter, \"[data-announcement-bar]\");"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "settlePage",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/page-settle",
+          "signatures": ["settlePage(page: Page, properties?: PageSettleOptions): Promise<void>"],
+          "summary": "Waits until a page is ready to be read and used as a visitor would: its fonts loaded, the elements of `hydrated`\n(the header and the main content by default) hydrated by React, and, when `announcement` names one, the announcement\nbar's entrance finished (it pushes the header down as it comes in, moving what is measured or clicked). A file\n(robots.txt, an image) has nothing to settle.",
+          "examples": [
+            "await page.goto(\"/en\");\nawait settlePage(page, { announcement: \"[data-announcement-bar]\" });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "settledNavigation",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/page-settle",
+          "signatures": ["settledNavigation(page: Page, options?: PageSettleOptions): Page"],
+          "summary": "Makes a page settle (`settlePage`, with the options given) after every navigation it is told to make (`goto`,\n`reload`), so no test reads or clicks a page still starting. Returns the same page. For pages a test opens itself\n(`browser.newContext()`); the `test` of `@sharadox/test-web-library/end-to-end-test` does it for its own page when\nthe site sets `pageSettle`.",
+          "examples": [
+            "const page = settledNavigation(await context.newPage(), { announcement: \"[data-announcement-bar]\" });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "PageSettleOptions",
+          "kind": "type",
+          "import": "@sharadox/test-web-library/page-settle/type",
+          "signatures": ["type PageSettleOptions = unknown"],
+          "summary": "What a page must have done before a test reads or uses it (`settlePage`, `settledNavigation`, `pageSettle`).",
+          "examples": [],
+          "members": [
+            {
+              "name": "hydrated",
+              "type": "readonly string[]",
+              "optional": true,
+              "summary": "CSS selectors whose every element must be hydrated by React before the page counts as ready (a click before then\ndoes nothing: the button has no handler yet). Default `[\"header\", \"main\"]`.",
+              "default": ""
+            },
+            {
+              "name": "announcement",
+              "type": "string | null",
+              "optional": true,
+              "summary": "A selector for a bar drawn only once the page runs, coming in with an animation that moves what is below it (an\nannouncement bar): its entrance is awaited. `null`, the default, waits for none.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "preference-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "describeLocaleMemory",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/preference-suite",
+          "signatures": ["describeLocaleMemory(properties: LocaleMemoryOptions): void"],
+          "summary": "Registers a test that `/` follows the browser's language until the visitor picks one, and then remembers it.",
+          "examples": [
+            "describeLocaleMemory({ browserLocale: \"pt-PT\", automaticPath: \"/pt\", switchName: \"Idioma\", pick: { link: \"EN\", path: \"/en\" } });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "describeStyleMemory",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/preference-suite",
+          "signatures": ["describeStyleMemory(properties: StyleMemoryOptions): void"],
+          "summary": "Registers a test that a style group starts on its default and remembers a manual choice across visits.",
+          "examples": [
+            "describeStyleMemory({ path: \"/en\", attribute: \"data-style-color\", switchName: \"Style\", colorScheme: \"light\",\n  initial: \"black\", pick: { radio: \"White\", style: \"white\" } });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "describeConsent",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/preference-suite",
+          "signatures": ["describeConsent(options: ConsentSuiteOptions): void"],
+          "summary": "Registers a test of the cookie panel: Deny lasts only for the visit, a manual selection is kept for good, and\nthe preferences link reopens it.",
+          "examples": [
+            "describeConsent({ path: \"/en\", dialogName: \"Cookies\", deny: \"Deny\", customize: \"Customize\", save: \"Save Choices\",\n  preferences: \"Cookie Preferences\", category: \"Analytics\", storageKey: \"consent\",\n  expectedGranted: { required: true, analytics: true, marketing: false } });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LocaleMemoryOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/preference-suite/type",
+          "signatures": ["interface LocaleMemoryOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "browserLocale",
+              "type": "string",
+              "optional": false,
+              "summary": "The browser's language, for example \"pt-PT\" (a regional tag: the site falls back to its \"pt\").",
+              "default": ""
+            },
+            {
+              "name": "automaticPath",
+              "type": "string",
+              "optional": false,
+              "summary": "Where `/` must first go for that browser, for example \"/pt\".",
+              "default": ""
+            },
+            {
+              "name": "switchName",
+              "type": "string",
+              "optional": false,
+              "summary": "Accessible name of the language switch group in that language, for example \"Idioma\".",
+              "default": ""
+            },
+            {
+              "name": "pick",
+              "type": "{ link: string; path: string }",
+              "optional": false,
+              "summary": "The link to pick by hand, for example \"EN\", and where it leads, for example \"/en\".",
+              "default": ""
+            },
+            {
+              "name": "signIn",
+              "type": "(context: BrowserContext) => Promise<void>",
+              "optional": true,
+              "summary": "Signs the fresh context in before its first visit (its session cookie, for a site that opens only to signed-in\naccounts). Nobody signs in by default.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "StyleMemoryOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/preference-suite/type",
+          "signatures": ["interface StyleMemoryOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false,
+              "summary": "Path of a page with the style switch.",
+              "default": ""
+            },
+            {
+              "name": "attribute",
+              "type": "string",
+              "optional": false,
+              "summary": "The `<html>` attribute of the style group, for example \"data-style-color\".",
+              "default": ""
+            },
+            {
+              "name": "switchName",
+              "type": "string",
+              "optional": false,
+              "summary": "Accessible name of the switch's radio group, for example \"Style\".",
+              "default": ""
+            },
+            {
+              "name": "colorScheme",
+              "type": "\"light\" | \"dark\"",
+              "optional": false,
+              "summary": "The device's scheme during the test.",
+              "default": ""
+            },
+            {
+              "name": "initial",
+              "type": "string",
+              "optional": false,
+              "summary": "The style before any choice (the default), and a style to pick by hand.",
+              "default": ""
+            },
+            {
+              "name": "pick",
+              "type": "{ radio: string; style: string }",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "signIn",
+              "type": "(context: BrowserContext) => Promise<void>",
+              "optional": true,
+              "summary": "Signs the fresh context in before its first visit (its session cookie, for a site that opens only to signed-in\naccounts). Nobody signs in by default.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentSuiteOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/preference-suite/type",
+          "signatures": ["interface ConsentSuiteOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "dialogName",
+              "type": "string",
+              "optional": false,
+              "summary": "Accessible name of the cookie dialog, and of its buttons.",
+              "default": ""
+            },
+            {
+              "name": "deny",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "customize",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "save",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "preferences",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "category",
+              "type": "string",
+              "optional": false,
+              "summary": "A category switch to turn on in the manual selection, and the storage key and expected answer.",
+              "default": ""
+            },
+            {
+              "name": "storageKey",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "expectedGranted",
+              "type": "Record<string, boolean>",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "search-engine-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "STANDARD_ROUTES",
+          "kind": "constant",
+          "import": "@sharadox/test-web-library/search-engine-suite",
+          "signatures": ["STANDARD_ROUTES: readonly [\"/sitemap.xml\", \"/robots.txt\", \"/manifest.webmanifest\"]"],
+          "summary": "The routes every Sharadox site serves for search engines, share cards and installation.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "describeSearchEngine",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/search-engine-suite",
+          "signatures": ["describeSearchEngine(properties: SearchEngineSuiteOptions): void"],
+          "summary": "Registers end-to-end tests that every page has its language, heading, canonical address, hreflang default, share\nimage, large Twitter card and JSON-LD graph, and that the search-engine routes answer.",
+          "examples": [
+            "// src/app/[locale]/search-engine-end-to-end-test.ts\ndescribeSearchEngine({ origin: \"https://sharadox.com\", structuredDataTypes: [\"Organization\", \"WebSite\"],\n  pages: [{ path: \"/en\", language: \"en\", heading: \"Technologies\" }], routes: [\"/en/opengraph-image\"] });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "SearchEnginePage",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/search-engine-suite/type",
+          "signatures": ["interface SearchEnginePage"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false,
+              "summary": "Path of the page, for example \"/en\".",
+              "default": ""
+            },
+            {
+              "name": "language",
+              "type": "string",
+              "optional": false,
+              "summary": "Expected `<html lang>`, for example \"pt\".",
+              "default": ""
+            },
+            {
+              "name": "heading",
+              "type": "string",
+              "optional": false,
+              "summary": "Text the page's `<h1>` contains.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "SearchEngineSuiteOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/search-engine-suite/type",
+          "signatures": ["interface SearchEngineSuiteOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "origin",
+              "type": "string",
+              "optional": false,
+              "summary": "The public origin canonical links use, for example \"https://sharadox.com\".",
+              "default": ""
+            },
+            {
+              "name": "pages",
+              "type": "readonly SearchEnginePage[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "structuredDataTypes",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "The `@type` of each JSON-LD node in order: the `@graph` nodes, or the single node when there is no graph.",
+              "default": ""
+            },
+            {
+              "name": "indexable",
+              "type": "boolean",
+              "optional": true,
+              "summary": "False checks that pages ask search engines not to index them (previews and demos); true by default.",
+              "default": ""
+            },
+            {
+              "name": "installable",
+              "type": "boolean",
+              "optional": true,
+              "summary": "False when the site is installed through another one (an account site, through its company's site): it then\nmust have no manifest. True by default.",
+              "default": ""
+            },
+            {
+              "name": "routes",
+              "type": "readonly string[]",
+              "optional": true,
+              "summary": "Routes that must answer 200 (share images, sitemap, robots, manifest…).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "share-card-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "describeShareCards",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/share-card-suite",
+          "signatures": ["describeShareCards(properties: ShareCardSuiteOptions): void"],
+          "summary": "Registers an end-to-end test that every page in the sitemap has its own share card, the Next.js way: its\n`og:image` is its own segment's `opengraph-image` file on the site's address (`<origin>/<locale><path>/opengraph-image`,\nthe hash Next.js adds left aside), its `twitter:image` that one or its segment's `twitter-image`, each a 1200×630 PNG\nat the address the page names, no two pages share one, and each has an alt text, the same for Open Graph and\nTwitter and in every language (Next.js takes one per file), and the one `alt` gives when given.",
+          "examples": [
+            "describeShareCards({ origin: \"https://sharadox.com\", alt: (path) => sitePage(\"en\", path)?.title ?? \"Sharadox\" });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ShareCardSuiteOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/share-card-suite/type",
+          "signatures": ["interface ShareCardSuiteOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "origin",
+              "type": "string",
+              "optional": false,
+              "summary": "The site's address as its pages name it, for example \"https://sharadox.com\" (the local run's production one).",
+              "default": ""
+            },
+            {
+              "name": "alt",
+              "type": "(path: string): string",
+              "optional": true,
+              "summary": "The alt text each page's card should have, by the page's address after its locale (\"\" for the home page, then\n\"/privacy\"…): the same in every language, as Next.js takes one per file. Without it, any alt text will do.",
+              "default": ""
+            },
+            {
+              "name": "pages",
+              "type": "(paths: string[]): string[]",
+              "optional": true,
+              "summary": "The pages to check, of the sitemap's addresses (every one by default): a site that draws many cards on request (a\ndocumentation's module pages) keeps a sample of those.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "social-image-suite",
+      "summary": "",
+      "exports": [
+        {
+          "name": "describeSocialImages",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/social-image-suite",
+          "signatures": ["describeSocialImages(properties: SocialImageSuiteOptions): void"],
+          "summary": "Registers a test that every image to post on social media (`/<locale>/social/<name>`) is served in every language\nas a PNG of its own size, and that other names are not found.",
+          "examples": ["describeSocialImages({ locales: [\"en\", \"pt\"], images: SOCIAL_IMAGES });"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "SocialImageSuiteOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/social-image-suite/type",
+          "signatures": ["interface SocialImageSuiteOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "locales",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "The site's languages: each serves every image.",
+              "default": ""
+            },
+            {
+              "name": "images",
+              "type": "Readonly<Record<string, { width: number; height: number }>>",
+              "optional": false,
+              "summary": "The images and their sizes: metadata-web-library's `SOCIAL_IMAGES`.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "three-fiber",
+      "summary": "",
+      "exports": [
+        {
+          "name": "frames",
+          "kind": "constant",
+          "import": "@sharadox/test-web-library/three-fiber",
+          "signatures": ["frames: ((state: unknown, deltaSeconds: number) => void)[]"],
+          "summary": "A stand-in for @react-three/fiber in unit tests (WebGL doesn't run there): `Canvas` renders its children in a plain\n`<div data-testid=\"canvas\">`, `useFrame` collects frame callbacks in `frames` so a test runs them by hand, and\n`useThree` gives a renderer with a pixel ratio of 2 (or what a selector picks from it).",
+          "examples": [
+            "vi.mock(\"@react-three/fiber\", () => import(\"@sharadox/test-web-library/three-fiber\"));\nconst { frames } = await import(\"@sharadox/test-web-library/three-fiber\");\nframes[0]!({}, 1 / 60);"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "useFrame",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/three-fiber",
+          "signatures": ["useFrame(callback: (state: unknown, deltaSeconds: number) => void): void"],
+          "summary": "",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "useThree",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/three-fiber",
+          "signatures": ["useThree(selector?: (current: { gl: { getPixelRatio: () => number } }) => unknown): unknown"],
+          "summary": "",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "Canvas",
+          "kind": "constant",
+          "import": "@sharadox/test-web-library/three-fiber",
+          "signatures": [
+            "Canvas: Mock<(__namedParameters: { children: ReactNode }) => ReactElement<{ data-testid: string }, string | JSXElementConstructor<any>>>"
+          ],
+          "summary": "",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "visual-snapshot",
+      "summary": "",
+      "exports": [
+        {
+          "name": "prepareVisualSnapshot",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/visual-snapshot",
+          "signatures": [
+            "prepareVisualSnapshot(page: Page, url: string, properties?: VisualSnapshotOptions): Promise<void>"
+          ],
+          "summary": "Prepares a page for a deterministic full-page screenshot: freezes the clock, opens the url, waits for fonts,\nscrolls through so every reveal-on-scroll fires, then returns to the top and lets animations finish. WebGL scenes\nrun but don't draw (their canvases are masked in snapshots), unless `drawWebGl` is set.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "VisualSnapshotOptions",
+          "kind": "interface",
+          "import": "@sharadox/test-web-library/visual-snapshot/type",
+          "signatures": ["interface VisualSnapshotOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "time",
+              "type": "Date",
+              "optional": true,
+              "summary": "The moment the page believes it is; animations and timers only move when the test advances the clock.",
+              "default": ""
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "optional": true,
+              "summary": "Pixels per scroll step while settling. Defaults to 400.",
+              "default": ""
+            },
+            {
+              "name": "drawWebGl",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Whether WebGL scenes draw. Off by default: snapshots mask their canvases, and drawing them in software on a\nrunner without a GPU is what made visual tests take minutes. Turn it on to compare a scene's own pixels.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "web-gl-draw",
+      "summary": "",
+      "exports": [
+        {
+          "name": "skipWebGlDraw",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/web-gl-draw",
+          "signatures": ["skipWebGlDraw(): void"],
+          "summary": "Runs in the page (pass it to `page.addInitScript`): every WebGL drawing call does nothing, while the rest of WebGL\n(contexts, shaders, buffers) works as usual. Tests that don't look at a scene's pixels keep exercising its code\nwithout drawing it, which in software on a runner without a GPU took most of a test's time.",
+          "examples": ["await page.addInitScript(skipWebGlDraw);"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}
