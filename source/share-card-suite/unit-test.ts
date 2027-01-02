@@ -99,3 +99,16 @@ test("reads a page without share card tags as having none", async () => {
   });
   expect(assertions).toContainEqual({ value: undefined, matcher: "toBeTruthy", expected: [] });
 });
+
+test("checks only the pages `pages` keeps of the sitemap's (a site drawing many cards on request checks a sample)", async () => {
+  describeShareCards({
+    origin: "https://example.com",
+    pages: (paths) => paths.filter((path) => path !== "/pt/privacy"),
+  });
+  const fixtures = { request: request() };
+  await registered[0]!.body(fixtures);
+  expect(fixtures.request.get.mock.calls.map(([path]) => path)).not.toContain("/pt/privacy");
+  expect(fixtures.request.get.mock.calls.map(([path]) => path)).toContain("/en/privacy");
+  // Every page checked has its own card.
+  expect(assertions.at(-1)).toEqual({ value: 2, matcher: "toBe", expected: [2] });
+});

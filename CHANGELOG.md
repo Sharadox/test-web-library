@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/test-web-library`, newest first.
 
+## 0.17.0
+
+describeShareCards takes pages(paths): the sitemap's pages to check, every one by default (a site drawing many cards on request checks a sample).
+
 ## 0.16.0
 
 describeLocaleMemory and describeStyleMemory take signIn: signs the fresh browser context in before its first visit (for a site closed to signed-out visitors).
