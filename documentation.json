@@ -215,6 +215,24 @@
       ]
     },
     {
+      "name": "build-environment",
+      "summary": "",
+      "exports": [
+        {
+          "name": "buildEnvironment",
+          "kind": "function",
+          "import": "@sharadox/test-web-library/build-environment",
+          "signatures": ["buildEnvironment(root?: string): Record<string, string>"],
+          "summary": "The variables the build under test was made with: continuous integration builds a site once for its tests and its\ndeploy (git-hub-action-library's build action), keeping them in `.vercel/build.json` beside the build. A preview is\nbuilt with its branch (`VERCEL_ENV`, `VERCEL_GIT_COMMIT_REF`, …), so its pages carry the branch's own address; a\nbuild made on a laptop, or for the tests only, has none (an empty object). Only what the build was made with, never\nthe test server's own environment: the test routes stay closed wherever a Vercel variable is set.",
+          "examples": [
+            "// The address a page's canonical link names, in any build:\ndescribeSearchEngine({ origin: branchAddress(\"https://sharadox.com\", buildEnvironment()), pages, structuredDataTypes });"
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
       "name": "button-alignment-check",
       "summary": "",
       "exports": [

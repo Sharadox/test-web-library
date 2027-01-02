@@ -4,7 +4,7 @@ What changed in each version of `@sharadox/test-web-library`, newest first.
 
 ## 0.18.0
 
-page-settle: settlePage and settledNavigation wait for the fonts, React's hydration of the chosen elements (header and main by default) and, when named, the announcement bar's entrance, after every goto and reload; the end-to-end test's pageSettle option (off by default) gives every test's page that settling.
+page-settle: settlePage and settledNavigation wait for the fonts, React's hydration of the chosen elements (header and main by default) and, when named, the announcement bar's entrance, after every goto and reload; the end-to-end test's pageSettle option (off by default) gives every test's page that settling. build-environment: buildEnvironment gives the variables the build under test was made with (continuous integration's one build per run keeps them in `.vercel/build.json`), so a test expects a preview's own branch address (`branchAddress(origin, buildEnvironment())`); a laptop's build has none.
 
 ## 0.17.0
 
