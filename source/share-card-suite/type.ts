@@ -6,4 +6,9 @@ export interface ShareCardSuiteOptions {
    * "/privacy"…): the same in every language, as Next.js takes one per file. Without it, any alt text will do.
    */
   alt?(path: string): string;
+  /**
+   * The pages to check, of the sitemap's addresses (every one by default): a site that draws many cards on request (a
+   * documentation's module pages) keeps a sample of those.
+   */
+  pages?(paths: string[]): string[];
 }

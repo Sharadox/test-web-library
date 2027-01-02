@@ -23,10 +23,10 @@ const withoutHash = (address: string | undefined) => address?.replace(/\?.*$/, "
  * @example
  * describeShareCards({ origin: "https://sharadox.com", alt: (path) => sitePage("en", path)?.title ?? "Sharadox" });
  */
-export function describeShareCards({ origin, alt }: ShareCardSuiteOptions): void {
+export function describeShareCards({ origin, alt, pages = (paths) => paths }: ShareCardSuiteOptions): void {
   test("every page in the sitemap has its own share card, a 1200×630 PNG with its alt text", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
+    const paths = pages([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname));
     const cards = new Set<string | undefined>();
     const alts = new Map<string, string | undefined>();
     for (const path of paths) {
